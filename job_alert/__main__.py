@@ -36,7 +36,8 @@ def roda(endereco: str, ritmo: gupy.Ritmo) -> int:
         return 1
 
     escolhidas = filtra(map(limpa_vaga, achado.vagas), config, datetime.now(UTC))
-    print(f"Passaram {len(escolhidas)} no filtro.")
+    marcadas = sum(bool(vaga.marcas) for vaga in escolhidas)
+    print(f"Passaram {len(escolhidas)} no filtro, {marcadas} com dúvida.")
     return 0
 
 

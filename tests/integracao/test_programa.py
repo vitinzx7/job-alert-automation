@@ -47,7 +47,7 @@ def test_registro_mostra_so_contagens(
 
     assert main(gupy.endereco, Ritmo(pausa=0)) == 0
     assert capsys.readouterr().out == (
-        "A Gupy respondeu 1 de 1 buscas e trouxe 2 vagas.\nPassaram 1 no filtro.\n"
+        "A Gupy respondeu 1 de 1 buscas e trouxe 2 vagas.\nPassaram 1 no filtro, 0 com dúvida.\n"
     )
 
 

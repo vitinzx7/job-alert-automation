@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from job_alert.vaga import Vaga, limpa_vaga
 
 VAGA = Vaga(
@@ -24,3 +26,8 @@ def test_limpa_o_titulo_a_empresa_e_a_descricao() -> None:
     assert limpa.empresa == "Empresa Exemplo"
     assert limpa.descricao == "Cursando Ciência da Computação."
     assert limpa.link == VAGA.link
+
+
+def test_marca_so_a_vaga_que_esconde_texto_no_titulo() -> None:
+    assert limpa_vaga(VAGA).marcas == ("texto escondido no título",)
+    assert limpa_vaga(replace(VAGA, titulo="Estágio em Redes")).marcas == ()

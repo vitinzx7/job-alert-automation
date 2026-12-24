@@ -21,6 +21,13 @@ def limpa(texto: str) -> str:
     return " ".join(sem_html.split())
 
 
+def esconde_texto(texto: str) -> bool:
+    """Diz se o texto tem HTML ou letra invisível."""
+    return any(map(_invisivel, texto)) or bool(
+        TAG_HTML.search(unicodedata.normalize("NFKC", texto))
+    )
+
+
 def _invisivel(letra: str) -> bool:
     """O grupo C do Unicode junta controle, formatação e letra sem desenho."""
     return unicodedata.category(letra).startswith("C") and not letra.isspace()
