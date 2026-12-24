@@ -1,0 +1,16 @@
+# Preencha entre as aspas e os colchetes. Enquanto estiver vazio, nada é procurado.
+
+# Palavras do título da vaga. As curtas acham mais.
+# Exemplo: ["suporte", "estagio", "ti"]
+palavras = []
+
+# Nome ou sigla do estado.
+# Exemplo: "SP"
+estado = ""
+
+# Troque para true se também quiser vaga remota de qualquer lugar do Brasil.
+remoto = false
+
+# Níveis aceitos: "estagio", "trainee" e "junior".
+# Exemplo: ["estagio", "junior"]
+niveis = []
