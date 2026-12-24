@@ -2,7 +2,7 @@
 
 Procura vagas de TI de hora em hora e avisa por uma issue. Roda no GitHub Actions, sem servidor, sem senha e com o computador desligado.
 
-Em construção: o script já busca e filtra as vagas, mas ainda não avisa.
+Em construção: o script já busca, filtra e separa as vagas novas, mas ainda não avisa.
 
 ## Como vai funcionar
 
