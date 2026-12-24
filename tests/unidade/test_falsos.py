@@ -17,8 +17,8 @@ def test_gupy_falsa_filtra_como_a_de_verdade(gupy: GupyFalsa) -> None:
     gupy.vagas = [
         vaga_da_gupy(1, publishedDate="2026-12-01T12:00:00.000Z"),
         vaga_da_gupy(2, publishedDate="2026-12-20T12:00:00.000Z"),
-        vaga_da_gupy(3, state="", workplaceType="remote"),
-        vaga_da_gupy(4, name="Estágio em Direito"),
+        vaga_da_gupy(3, state="", workplaceType="remote", publishedDate="2026-12-23"),
+        vaga_da_gupy(4, name="Estágio em Direito", publishedDate="2026-12-22"),
     ]
 
     assert numeros(gupy, jobName="suporte", state="São Paulo") == [2, 1]

@@ -17,7 +17,8 @@ def le_uma(vaga: dict[str, Any], filtro: dict[str, str] = NO_ESTADO) -> Vaga:
 
 
 def test_le_os_campos_da_vaga() -> None:
-    lida = le_uma(vaga_da_gupy(12345678, workplaceType="remote", state=""))
+    data = "2026-12-23T12:00:00.000Z"
+    lida = le_uma(vaga_da_gupy(12345678, workplaceType="remote", state="", publishedDate=data))
 
     assert lida == Vaga(
         site="gupy",
