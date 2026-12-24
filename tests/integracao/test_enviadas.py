@@ -89,3 +89,37 @@ def test_sem_vaga_nova_nao_grava_nada(github: GitHubFalso) -> None:
     salva_enviadas(conecta(), Enviadas(), [], HOJE)
 
     assert github.pedidos == []
+
+
+@pytest.mark.parametrize("arquivo", [b"", b"\n\n"], ids=["vazio", "so-linha-em-branco"])
+def test_arquivo_vazio_recebe_a_primeira_vaga(github: GitHubFalso, arquivo: bytes) -> None:
+    github.branches["dados"] = {"enviadas.txt": arquivo}
+
+    antes = le_enviadas(conecta())
+    salva_enviadas(conecta(), antes, vagas(1), HOJE)
+
+    assert antes.chaves == set()
+    assert github.branches["dados"]["enviadas.txt"] == b"gupy-1;2026-12-24\n"
+
+
+@pytest.mark.parametrize(
+    ("arquivo", "erro"),
+    [
+        (b"gupy-1;2026-12-22\ngupy-2;2026-1", "A linha 2 do enviadas.txt está com defeito."),
+        (b"\x00\xff\xfe", "Não deu para ler o enviadas.txt."),
+        ("gupy-\u200b1;2026-12-22\n".encode(), "Não deu para ler o enviadas.txt."),
+        (b"gupy-1;2026-12-22\n" * 60_000, "Não deu para ler o enviadas.txt."),
+    ],
+    ids=["cortado-no-meio", "nao-e-texto", "letra-invisivel", "mais-de-1-mb"],
+)
+def test_arquivo_corrompido_para_a_rodada_sem_mexer_nele(
+    gupy: GupyFalsa, github: GitHubFalso, roda: Roda, arquivo: bytes, erro: str
+) -> None:
+    github.branches["dados"] = {"enviadas.txt": arquivo}
+
+    rodada = roda()
+
+    assert rodada.codigo == 1
+    assert rodada.erro.startswith(erro)
+    assert gupy.pedidos == []
+    assert github.branches["dados"] == {"enviadas.txt": arquivo}
