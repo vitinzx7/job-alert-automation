@@ -1,7 +1,7 @@
 from dataclasses import dataclass, replace
 from datetime import datetime
 
-from job_alert.texto import limpa
+from job_alert.texto import esconde_texto, limpa
 
 
 @dataclass(frozen=True)
@@ -15,6 +15,7 @@ class Vaga:
     publicada: datetime | None
     descricao: str
     link: str
+    marcas: tuple[str, ...] = ()
 
     @property
     def chave(self) -> str:
@@ -28,4 +29,5 @@ def limpa_vaga(vaga: Vaga) -> Vaga:
         titulo=limpa(vaga.titulo),
         empresa=limpa(vaga.empresa),
         descricao=limpa(vaga.descricao),
+        marcas=("texto escondido no título",) if esconde_texto(vaga.titulo) else (),
     )

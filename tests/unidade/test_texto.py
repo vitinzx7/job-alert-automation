@@ -1,6 +1,6 @@
 import pytest
 
-from job_alert.texto import desarma, limpa, simplifica
+from job_alert.texto import desarma, esconde_texto, limpa, simplifica
 
 
 def test_simplifica_tira_acento_maiuscula_e_espaco_sobrando() -> None:
@@ -43,6 +43,16 @@ def test_limpa_tira_o_que_nao_aparece(sujo: str, limpo: str) -> None:
 )
 def test_limpa_nao_mexe_no_que_e_texto(titulo: str) -> None:
     assert limpa(titulo) == titulo
+
+
+@pytest.mark.parametrize("titulo", ["Está\u200bgio", "TI\u202e", "<b>Estágio</b>", "＜b＞Estágio"])
+def test_percebe_texto_escondido(titulo: str) -> None:
+    assert esconde_texto(titulo)
+
+
+@pytest.mark.parametrize("titulo", ["Estágio\n em\xa0TI", "<ESTÁGIO EM TI>", "Estágio em TI ❤️"])
+def test_nao_confunde_enfeite_com_texto_escondido(titulo: str) -> None:
+    assert not esconde_texto(titulo)
 
 
 @pytest.mark.parametrize(
