@@ -15,6 +15,11 @@ from job_alert.vaga import Vaga
 BRANCH = "dados"
 ARQUIVO = "enviadas.txt"
 LINHA = re.compile(r"[^;\s]+;[0-9]{4}-[0-9]{2}-[0-9]{2}")
+EXPLICACAO = """# Vagas já enviadas
+
+O robô anota aqui as vagas que já foram enviadas, para não repetir nenhuma.
+Esta branch tem um histórico só dela e não entra na `main`.
+"""
 
 
 class ArquivoComDefeito(Exception):
@@ -36,6 +41,7 @@ def le_enviadas(github: GitHub) -> Enviadas:
     try:
         arquivo = github.pede("GET", f"contents/{ARQUIVO}?ref={BRANCH}")
     except NaoEncontrado:
+        _garante_a_branch(github)
         return Enviadas()
 
     try:
@@ -48,6 +54,25 @@ def le_enviadas(github: GitHub) -> Enviadas:
             f"Não deu para ler o {ARQUIVO}. Corrija ou apague o arquivo na branch {BRANCH}."
         ) from None
     return Enviadas(le_linhas(texto), arquivo["sha"])
+
+
+def _garante_a_branch(github: GitHub) -> None:
+    """Cria a branch com um histórico separado, sem copiar nada da main.
+
+    Isso acontece antes do aviso. Assim, a falta de permissão para gravar aparece já na primeira
+    rodada, e não depois que as vagas foram enviadas.
+    """
+    try:
+        github.pede("GET", f"git/ref/heads/{BRANCH}")
+    except NaoEncontrado:
+        leia_me = {"path": "README.md", "mode": "100644", "type": "blob", "content": EXPLICACAO}
+        arvore = github.pede("POST", "git/trees", {"tree": [leia_me]})
+        commit = github.pede(
+            "POST",
+            "git/commits",
+            {"message": f"docs: explica a branch {BRANCH}", "tree": arvore["sha"], "parents": []},
+        )
+        github.pede("POST", "git/refs", {"ref": f"refs/heads/{BRANCH}", "sha": commit["sha"]})
 
 
 def le_linhas(texto: str) -> tuple[str, ...]:
