@@ -6,9 +6,11 @@ dia do envio, como em gupy-12345678;2026-12-23.
 
 import re
 from base64 import b64decode
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from job_alert.github import GitHub, NaoEncontrado
+from job_alert.vaga import Vaga
 
 BRANCH = "dados"
 ARQUIVO = "enviadas.txt"
@@ -60,3 +62,8 @@ def le_linhas(texto: str) -> tuple[str, ...]:
             )
         linhas.append(linha.strip())
     return tuple(linhas)
+
+
+def tira_repetidas(vagas: Iterable[Vaga], enviadas: Enviadas) -> list[Vaga]:
+    chaves = enviadas.chaves
+    return [vaga for vaga in vagas if vaga.chave not in chaves]

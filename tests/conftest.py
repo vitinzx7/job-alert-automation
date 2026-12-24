@@ -1,11 +1,24 @@
 import socket
-from collections.abc import Iterator
-from typing import Any
+from collections.abc import Callable, Iterator
+from typing import Any, NamedTuple
 
 import pytest
 
+from job_alert.__main__ import main
+from job_alert.gupy import Ritmo
 from tests.falsos.github import GitHubFalso
 from tests.falsos.gupy import GupyFalsa
+
+CONFIG = 'palavras = ["suporte"]\nestado = "SP"\nniveis = ["estagio"]'
+
+
+class Rodada(NamedTuple):
+    codigo: int
+    saida: str
+    erro: str
+
+
+Roda = Callable[..., Rodada]
 
 
 @pytest.fixture(autouse=True)
@@ -33,3 +46,20 @@ def github(monkeypatch: pytest.MonkeyPatch) -> Iterator[GitHubFalso]:
         monkeypatch.setenv("GITHUB_REPOSITORY", falso.repositorio)
         monkeypatch.setenv("GITHUB_TOKEN", falso.token)
         yield falso
+
+
+@pytest.fixture
+def roda(
+    gupy: GupyFalsa,
+    github: GitHubFalso,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> Roda:
+    """Roda o programa inteiro com a Gupy e o GitHub falsos."""
+
+    def uma_vez(config: str = CONFIG) -> Rodada:
+        monkeypatch.setenv("CONFIG", config)
+        codigo = main(gupy.endereco, Ritmo(pausa=0))
+        return Rodada(codigo, *capsys.readouterr())
+
+    return uma_vez
