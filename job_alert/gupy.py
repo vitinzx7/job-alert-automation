@@ -8,7 +8,9 @@ import json
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from http.client import HTTPException
 from typing import Any
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -18,6 +20,7 @@ from job_alert.vaga import Vaga
 ENDERECO = "https://portal.gupy.io/api/job-search/jobs"
 CABECALHOS = {"Accept": "application/json", "User-Agent": "job-alert-automation"}
 CAMPOS = ("id", "name", "careerPageName", "state", "publishedDate", "description", "jobUrl")
+MAIOR_RESPOSTA = 5_000_000  # Em bytes.
 
 
 class FormatoMudou(Exception):
@@ -30,18 +33,53 @@ class Ritmo:
 
     pausa: float = 2
     espera: float = 10
+    prazo: float = 80
 
 
-def busca(
-    config: Configuracao, endereco: str = ENDERECO, ritmo: Ritmo = Ritmo()
-) -> tuple[Vaga, ...]:
+@dataclass(frozen=True)
+class Resultado:
+    vagas: tuple[Vaga, ...]
+    respostas: int
+    problemas: tuple[str, ...]
+
+
+def busca(config: Configuracao, endereco: str = ENDERECO, ritmo: Ritmo = Ritmo()) -> Resultado:
     vagas: dict[str, Vaga] = {}
+    problemas: list[str] = []
+    respostas = 0
+    fim = time.monotonic() + ritmo.prazo
+
     for posicao, filtro in enumerate(monta_filtros(config)):
         if posicao:
             time.sleep(ritmo.pausa)
-        for vaga in le_vagas(_pede(endereco, filtro, ritmo.espera), filtro):
+        if time.monotonic() + ritmo.espera > fim:
+            problemas.append("A busca na Gupy demorou demais e parou antes do fim.")
+            break
+
+        try:
+            resposta = _pede(endereco, filtro, ritmo.espera)
+        except HTTPError as erro:
+            erro.close()
+            problemas.append(f"A Gupy respondeu com o erro {erro.code}.")
+            if erro.code in (403, 429):  # Bloqueio ou limite: insistir só piora.
+                break
+            continue
+        except (OSError, HTTPException):
+            problemas.append("A Gupy não respondeu.")
+            continue
+        except ValueError:
+            problemas.append("A Gupy mandou uma resposta que não deu para ler.")
+            continue
+
+        respostas += 1
+        lidas = le_vagas(resposta, filtro)
+        if not all(_combina(vaga, filtro) for vaga in lidas):
+            # A Gupy ignora filtro que não conhece, em vez de responder com erro.
+            problemas.append("A Gupy trouxe vagas fora do filtro, então podem faltar vagas.")
+        for vaga in lidas:
             vagas.setdefault(vaga.chave, vaga)
-    return tuple(vagas.values())
+
+    return Resultado(tuple(vagas.values()), respostas, tuple(dict.fromkeys(problemas)))
 
 
 def monta_filtros(config: Configuracao) -> list[dict[str, str]]:
@@ -56,8 +94,23 @@ def monta_filtros(config: Configuracao) -> list[dict[str, str]]:
 
 def _pede(endereco: str, filtro: dict[str, str], espera: float) -> Any:
     consulta = urlencode({**filtro, "limit": 50, "offset": 0})
-    with urlopen(Request(f"{endereco}?{consulta}", headers=CABECALHOS), timeout=espera) as resposta:
-        return json.load(resposta)
+    pedido = Request(f"{endereco}?{consulta}", headers=CABECALHOS)
+    fim = time.monotonic() + espera
+    corpo = b""
+    with urlopen(pedido, timeout=espera) as resposta:
+        # O timeout vale para cada leitura, e não para a resposta inteira. Sem esta conta, um
+        # site que manda um byte por vez prenderia a busca.
+        while parte := resposta.read1(65536):
+            corpo += parte
+            if time.monotonic() > fim:
+                raise TimeoutError
+            if len(corpo) > MAIOR_RESPOSTA:
+                raise ValueError
+    return json.loads(corpo)
+
+
+def _combina(vaga: Vaga, filtro: dict[str, str]) -> bool:
+    return vaga.remota if "workplaceType" in filtro else vaga.estado == filtro["state"]
 
 
 def le_vagas(resposta: Any, filtro: dict[str, str]) -> list[Vaga]:
