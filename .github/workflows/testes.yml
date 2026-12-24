@@ -23,6 +23,6 @@ jobs:
       - name: Instala as ferramentas de teste
         run: python -m pip install --require-hashes -r requirements-dev.txt
       - name: Roda os testes
-        run: python -m pytest
+        run: python -m pytest -v
       - name: Confere os tipos
         run: python -m mypy
