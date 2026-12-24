@@ -4,20 +4,27 @@ import os
 import sys
 from pathlib import Path
 
+from job_alert import gupy
 from job_alert.configuracao import ErroDeConfiguracao, le_configuracao
 
 
-def main() -> int:
+def main(endereco: str = gupy.ENDERECO, ritmo: gupy.Ritmo = gupy.Ritmo()) -> int:
     try:
-        config = le_configuracao(Path("config.toml"), os.environ.get("CONFIG", ""))
-    except ErroDeConfiguracao as erro:
+        return roda(endereco, ritmo)
+    except (ErroDeConfiguracao, gupy.FormatoMudou) as erro:
         print(erro, file=sys.stderr)
         return 1
+
+
+def roda(endereco: str, ritmo: gupy.Ritmo) -> int:
+    config = le_configuracao(Path("config.toml"), os.environ.get("CONFIG", ""))
     if config.falta:
         print(f"Falta preencher na configuração: {', '.join(config.falta)}.")
         return 0
 
-    print("A busca de vagas ainda não foi ligada.")
+    vagas = gupy.busca(config, endereco, ritmo)
+    # O registro da rodada é público, então só mostra contagens.
+    print(f"A Gupy trouxe {len(vagas)} vagas em {config.buscas} buscas.")
     return 0
 
 
