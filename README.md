@@ -18,6 +18,7 @@ Em construção: o script já busca, filtra e separa as vagas novas, mas ainda n
 
 - O aviso é uma issue porque o GitHub já manda a notificação por e-mail. Assim o projeto não guarda senha.
 - O aviso vem antes de salvar. Se algo falhar no meio, a vaga repete na hora seguinte, e repetir é melhor que perder.
+- As vagas enviadas ficam num arquivo de texto na branch `dados`, separada do código. Não precisa de banco de dados, e o GitHub mostra cada mudança.
 - Vaga com texto escondido ou link suspeito chega marcada, em vez de sumir.
 - O script usa só a biblioteca padrão do Python.
 

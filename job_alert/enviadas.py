@@ -5,9 +5,10 @@ dia do envio, como em gupy-12345678;2026-12-23.
 """
 
 import re
-from base64 import b64decode
-from collections.abc import Iterable
+from base64 import b64decode, b64encode
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from datetime import date
 
 from job_alert.github import GitHub, NaoEncontrado
 from job_alert.vaga import Vaga
@@ -92,3 +93,21 @@ def le_linhas(texto: str) -> tuple[str, ...]:
 def tira_repetidas(vagas: Iterable[Vaga], enviadas: Enviadas) -> list[Vaga]:
     chaves = enviadas.chaves
     return [vaga for vaga in vagas if vaga.chave not in chaves]
+
+
+def salva_enviadas(github: GitHub, antes: Enviadas, vagas: Sequence[Vaga], dia: date) -> None:
+    """Acrescenta as vagas no fim do arquivo que foi lido no começo da rodada."""
+    if not vagas:
+        return
+
+    linhas = [*antes.linhas, *(f"{vaga.chave};{dia.isoformat()}" for vaga in vagas)]
+    conteudo = "".join(f"{linha}\n" for linha in linhas)
+    dados = {
+        "message": f"Vagas enviadas: {len(vagas)}",
+        "content": b64encode(conteudo.encode()).decode(),
+        "branch": BRANCH,
+    }
+    if antes.versao:
+        # Se o arquivo mudou depois da leitura, o GitHub recusa a troca em vez de apagar a mudança.
+        dados["sha"] = antes.versao
+    github.pede("PUT", f"contents/{ARQUIVO}", dados)
