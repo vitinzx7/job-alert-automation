@@ -2,10 +2,13 @@
 
 import os
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 from job_alert import gupy
 from job_alert.configuracao import ErroDeConfiguracao, le_configuracao
+from job_alert.filtro import filtra
+from job_alert.vaga import limpa_vaga
 
 
 def main(endereco: str = gupy.ENDERECO, ritmo: gupy.Ritmo = gupy.Ritmo()) -> int:
@@ -31,6 +34,9 @@ def roda(endereco: str, ritmo: gupy.Ritmo) -> int:
     if not achado.respostas:
         print("Nenhum site respondeu.", *achado.problemas, file=sys.stderr)
         return 1
+
+    escolhidas = filtra(map(limpa_vaga, achado.vagas), config, datetime.now(UTC))
+    print(f"Passaram {len(escolhidas)} no filtro.")
     return 0
 
 

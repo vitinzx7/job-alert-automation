@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from job_alert.palavras import NIVEIS
 from job_alert.texto import simplifica
 
 MAXIMO_DE_BUSCAS = 20
@@ -20,7 +21,6 @@ EXEMPLOS = {
     "remoto": "remoto = true",
     "niveis": 'niveis = ["estagio", "junior"]',
 }
-NIVEIS = ("estagio", "trainee", "junior")
 ESTADOS = {
     "AC": "Acre",
     "AL": "Alagoas",
@@ -116,7 +116,7 @@ def interpreta(texto: str) -> Configuracao:
         remoto=remoto,
         niveis=tuple(simplifica(nivel) for nivel in _lista(dados, "niveis")),
     )
-    if set(config.niveis) - set(NIVEIS):
+    if set(config.niveis) - NIVEIS.keys():
         raise ErroDeConfiguracao(f"Há um nível desconhecido. Os aceitos são: {', '.join(NIVEIS)}.")
     if config.buscas > MAXIMO_DE_BUSCAS:
         raise ErroDeConfiguracao(

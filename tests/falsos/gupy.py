@@ -7,6 +7,7 @@ vaga, ignora parâmetro desconhecido e manda as mais novas primeiro.
 import json
 import time
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from typing import Any, Self
@@ -16,6 +17,7 @@ from job_alert.texto import simplifica
 
 
 def vaga_da_gupy(numero: int, **mudancas: Any) -> dict[str, Any]:
+    ontem = datetime.now(UTC) - timedelta(days=1)
     vaga = {
         "id": numero,
         "name": "Estágio em Suporte de TI",
@@ -23,7 +25,7 @@ def vaga_da_gupy(numero: int, **mudancas: Any) -> dict[str, Any]:
         "city": "Campinas",
         "state": "São Paulo",
         "workplaceType": "on-site",
-        "publishedDate": "2026-12-23T12:00:00.000Z",
+        "publishedDate": ontem.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
         "description": "Atender chamados e cuidar dos computadores.",
         "jobUrl": f"https://exemplo.gupy.io/job/{numero}?jobBoardSource=gupy_portal",
     }

@@ -43,10 +43,12 @@ def test_registro_mostra_so_contagens(
     gupy: GupyFalsa, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setenv("CONFIG", CONFIG)
-    gupy.vagas = [vaga_da_gupy(1), vaga_da_gupy(2)]
+    gupy.vagas = [vaga_da_gupy(1), vaga_da_gupy(2, name="Analista de Suporte Sênior")]
 
     assert main(gupy.endereco, Ritmo(pausa=0)) == 0
-    assert capsys.readouterr().out == "A Gupy respondeu 1 de 1 buscas e trouxe 2 vagas.\n"
+    assert capsys.readouterr().out == (
+        "A Gupy respondeu 1 de 1 buscas e trouxe 2 vagas.\nPassaram 1 no filtro.\n"
+    )
 
 
 def test_campo_que_sumiu_termina_com_erro(
