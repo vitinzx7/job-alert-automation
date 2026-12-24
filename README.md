@@ -2,7 +2,7 @@
 
 Procura vagas de TI de hora em hora e avisa por uma issue. Roda no GitHub Actions, sem servidor, sem senha e com o computador desligado.
 
-Em construção: a estrutura e os testes estão prontos, mas a busca ainda não funciona.
+Em construção: o script já busca na Gupy, mas ainda não filtra nem avisa.
 
 ## Como vai funcionar
 

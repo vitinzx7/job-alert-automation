@@ -3,7 +3,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
+from job_alert.__main__ import main
+from job_alert.gupy import Ritmo
+from tests.falsos.gupy import GupyFalsa, vaga_da_gupy
+
 RAIZ = Path(__file__).parents[2]
+CONFIG = 'palavras = ["suporte"]\nestado = "SP"\nniveis = ["estagio"]'
 
 
 def roda_o_programa(pasta: Path, configuracao: str) -> subprocess.CompletedProcess[str]:
@@ -30,3 +37,25 @@ def test_configuracao_com_defeito_termina_com_erro(tmp_path: Path) -> None:
 
     assert rodada.returncode == 1
     assert "erro de escrita na linha 1" in rodada.stderr
+
+
+def test_registro_mostra_so_contagens(
+    gupy: GupyFalsa, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("CONFIG", CONFIG)
+    gupy.vagas = [vaga_da_gupy(1), vaga_da_gupy(2)]
+
+    assert main(gupy.endereco, Ritmo(pausa=0)) == 0
+    assert capsys.readouterr().out == "A Gupy trouxe 2 vagas em 1 buscas.\n"
+
+
+def test_campo_que_sumiu_termina_com_erro(
+    gupy: GupyFalsa, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("CONFIG", CONFIG)
+    sem_link = vaga_da_gupy(1)
+    del sem_link["jobUrl"]
+    gupy.vagas = [sem_link]
+
+    assert main(gupy.endereco, Ritmo(pausa=0)) == 1
+    assert capsys.readouterr().err == "Uma vaga da Gupy veio sem o campo jobUrl.\n"
