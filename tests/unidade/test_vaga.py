@@ -1,17 +1,26 @@
-from job_alert.vaga import Vaga
+from job_alert.vaga import Vaga, limpa_vaga
+
+VAGA = Vaga(
+    site="gupy",
+    numero="12345678",
+    titulo="Está\u200bgio em <b>Redes</b>",
+    empresa="Empresa\u200b Exemplo",
+    estado="São Paulo",
+    remota=False,
+    publicada=None,
+    descricao="Cursando Ciência da Compu\u00adtação.",
+    link="https://exemplo.gupy.io/jobs/12345678",
+)
 
 
 def test_chave_junta_o_site_e_o_numero() -> None:
-    vaga = Vaga(
-        site="gupy",
-        numero="12345678",
-        titulo="Estágio em Infraestrutura de TI",
-        empresa="Empresa Exemplo",
-        estado="São Paulo",
-        remota=False,
-        publicada=None,
-        descricao="",
-        link="https://exemplo.gupy.io/jobs/12345678",
-    )
+    assert VAGA.chave == "gupy-12345678"
 
-    assert vaga.chave == "gupy-12345678"
+
+def test_limpa_o_titulo_a_empresa_e_a_descricao() -> None:
+    limpa = limpa_vaga(VAGA)
+
+    assert limpa.titulo == "Estágio em Redes"
+    assert limpa.empresa == "Empresa Exemplo"
+    assert limpa.descricao == "Cursando Ciência da Computação."
+    assert limpa.link == VAGA.link
