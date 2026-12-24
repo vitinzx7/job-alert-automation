@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 
+from tests.falsos.github import GitHubFalso
 from tests.falsos.gupy import GupyFalsa
 
 
@@ -23,3 +24,12 @@ def sem_internet(monkeypatch: pytest.MonkeyPatch) -> None:
 def gupy() -> Iterator[GupyFalsa]:
     with GupyFalsa() as falsa:
         yield falsa
+
+
+@pytest.fixture
+def github(monkeypatch: pytest.MonkeyPatch) -> Iterator[GitHubFalso]:
+    with GitHubFalso() as falso:
+        monkeypatch.setenv("GITHUB_API_URL", falso.endereco)
+        monkeypatch.setenv("GITHUB_REPOSITORY", falso.repositorio)
+        monkeypatch.setenv("GITHUB_TOKEN", falso.token)
+        yield falso
