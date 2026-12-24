@@ -1,6 +1,6 @@
 import pytest
 
-from job_alert.texto import limpa, simplifica
+from job_alert.texto import desarma, limpa, simplifica
 
 
 def test_simplifica_tira_acento_maiuscula_e_espaco_sobrando() -> None:
@@ -43,3 +43,39 @@ def test_limpa_tira_o_que_nao_aparece(sujo: str, limpo: str) -> None:
 )
 def test_limpa_nao_mexe_no_que_e_texto(titulo: str) -> None:
     assert limpa(titulo) == titulo
+
+
+@pytest.mark.parametrize(
+    ("titulo", "na_issue"),
+    [
+        ("Estágio em TI @fulano", "`Estágio em TI @fulano`"),
+        ("Estágio em TI #1 e dono/projeto#2", "`Estágio em TI #1 e dono/projeto#2`"),
+        ("**Estágio** em [TI](x)", "`**Estágio** em [TI](x)`"),
+        ("Estágio` @fulano", "`Estágio' @fulano`"),
+        ("Estágio｀ ＠fulano", "`Estágio' @fulano`"),
+        ("Estágio\n\n@fulano", "`Estágio @fulano`"),
+        ("Estágio https://golpe.example/a?b", "`Estágio (link removido)`"),
+        ("Estágio WWW.golpe.example", "`Estágio (link removido)`"),
+        ("\u200b", "`(vazio)`"),
+    ],
+    ids=[
+        "mencao",
+        "numero-de-issue",
+        "markdown",
+        "crase",
+        "crase-e-arroba-largos",
+        "linha-nova",
+        "link",
+        "link-sem-https",
+        "vazio",
+    ],
+)
+def test_desarma_deixa_so_texto(titulo: str, na_issue: str) -> None:
+    assert desarma(titulo) == na_issue
+
+
+def test_desarma_corta_texto_longo() -> None:
+    cortado = desarma("Estágio em Desenvolvimento " + "x" * 400)
+
+    assert len(cortado) == 152
+    assert cortado.endswith("x…`")

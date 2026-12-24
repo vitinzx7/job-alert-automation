@@ -3,6 +3,7 @@ import unicodedata
 
 # Só minúscula: "<ESTÁGIO EM TI>" é enfeite de título, e não HTML.
 TAG_HTML = re.compile(r"</?[a-z][^<>]*>|<!--[^<>]*>")
+LINK = re.compile(r"(?:https?://|www\.)\S*", re.IGNORECASE)
 
 
 def simplifica(texto: str) -> str:
@@ -23,3 +24,15 @@ def limpa(texto: str) -> str:
 def _invisivel(letra: str) -> bool:
     """O grupo C do Unicode junta controle, formatação e letra sem desenho."""
     return unicodedata.category(letra).startswith("C") and not letra.isspace()
+
+
+def desarma(texto: str, maximo: int = 150) -> str:
+    """Prepara para a issue um texto que veio de fora.
+
+    Dentro de crases, o GitHub mostra tudo como texto: @ não avisa ninguém, # não cita outra
+    issue, e link, HTML e Markdown não funcionam. Só a própria crase precisa sair.
+    """
+    texto = LINK.sub("(link removido)", limpa(texto)).replace("`", "'")
+    if len(texto) > maximo:
+        texto = texto[: maximo - 1].rstrip() + "…"
+    return f"`{texto or '(vazio)'}`"
