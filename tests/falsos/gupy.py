@@ -42,6 +42,8 @@ class Defeito:
     codigo: int = 200
     demora: float = 0
     corpo: bytes | None = None
+    conta_gotas: float = 0
+    """Pausa depois de cada byte."""
 
 
 class GupyFalsa:
@@ -86,7 +88,12 @@ class GupyFalsa:
             conexao.send_response(defeito.codigo)
             conexao.send_header("Content-Length", str(len(corpo)))
             conexao.end_headers()
-            conexao.wfile.write(corpo)
+            if not defeito.conta_gotas:
+                conexao.wfile.write(corpo)
+                return
+            for byte in corpo:
+                conexao.wfile.write(bytes([byte]))
+                time.sleep(defeito.conta_gotas)
         except ConnectionError:
             pass  # Quem pediu desistiu de esperar.
 

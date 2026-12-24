@@ -10,4 +10,4 @@ def test_vaga_sem_workplacetype_nao_para_a_busca_por_estado(gupy: GupyFalsa) -> 
     gupy.vagas = [incompleta, vaga_da_gupy(2)]
     config = Configuracao(("suporte",), "São Paulo", False, ("estagio",))
 
-    assert len(busca(config, gupy.endereco, Ritmo(pausa=0))) == 2
+    assert len(busca(config, gupy.endereco, Ritmo(pausa=0)).vagas) == 2

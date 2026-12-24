@@ -22,9 +22,15 @@ def roda(endereco: str, ritmo: gupy.Ritmo) -> int:
         print(f"Falta preencher na configuração: {', '.join(config.falta)}.")
         return 0
 
-    vagas = gupy.busca(config, endereco, ritmo)
+    achado = gupy.busca(config, endereco, ritmo)
     # O registro da rodada é público, então só mostra contagens.
-    print(f"A Gupy trouxe {len(vagas)} vagas em {config.buscas} buscas.")
+    print(
+        f"A Gupy respondeu {achado.respostas} de {config.buscas} buscas "
+        f"e trouxe {len(achado.vagas)} vagas."
+    )
+    if not achado.respostas:
+        print("Nenhum site respondeu.", *achado.problemas, file=sys.stderr)
+        return 1
     return 0
 
 
