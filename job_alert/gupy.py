@@ -7,7 +7,7 @@ A API da Gupy não é documentada. Os campos e os filtros usados aqui foram conf
 import json
 import time
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from http.client import HTTPException
 from typing import Any
 from urllib.error import HTTPError
@@ -138,9 +138,10 @@ def _le_vaga(vaga: Any, campos: tuple[str, ...]) -> Vaga:
         empresa=_texto(vaga, "careerPageName"),
         estado=_texto(vaga, "state"),
         remota=vaga.get("workplaceType") == "remote",
-        publicada=_data(vaga),
+        publicada=_data(vaga, "publishedDate"),
         descricao=_texto(vaga, "description"),
         link=_texto(vaga, "jobUrl"),
+        prazo=_prazo(vaga),
     )
 
 
@@ -153,12 +154,23 @@ def _texto(vaga: dict[str, Any], campo: str) -> str:
     return valor
 
 
-def _data(vaga: dict[str, Any]) -> datetime | None:
-    escrita = _texto(vaga, "publishedDate")
+def _data(vaga: dict[str, Any], campo: str) -> datetime | None:
+    escrita = _texto(vaga, campo)
     if not escrita:
         return None
     try:
         data = datetime.fromisoformat(escrita)
     except ValueError:
-        raise FormatoMudou("O campo publishedDate da Gupy mudou de formato.") from None
+        raise FormatoMudou(f"O campo {campo} da Gupy mudou de formato.") from None
     return data if data.tzinfo else data.replace(tzinfo=UTC)
+
+
+def _prazo(vaga: dict[str, Any]) -> date | None:
+    """O prazo é opcional, e a Gupy escreve 1970 quando a vaga não tem um.
+
+    Ele vem como meia-noite em UTC. Passar para o horário de Brasília mostraria um dia a menos.
+    """
+    if "applicationDeadline" not in vaga:
+        return None
+    data = _data(vaga, "applicationDeadline")
+    return data.date() if data and data.year > 1970 else None

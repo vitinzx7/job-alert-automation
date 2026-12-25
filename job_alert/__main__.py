@@ -6,7 +6,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from job_alert import gupy
-from job_alert.aviso import BRASILIA, MAXIMO_POR_AVISO, monta_aviso
+from job_alert.aviso import (
+    BRASILIA,
+    MAXIMO_POR_AVISO,
+    mais_urgentes_primeiro,
+    monta_aviso,
+)
 from job_alert.configuracao import ErroDeConfiguracao, le_configuracao
 from job_alert.enviadas import ArquivoComDefeito, le_enviadas, salva_enviadas, tira_repetidas
 from job_alert.filtro import filtra
@@ -54,7 +59,7 @@ def roda(endereco: str, ritmo: gupy.Ritmo) -> int:
     if not novas and not pelo_botao:
         return 0
 
-    vao = [confere_link(vaga) for vaga in novas[:MAXIMO_POR_AVISO]]
+    vao = [confere_link(vaga) for vaga in mais_urgentes_primeiro(novas)[:MAXIMO_POR_AVISO]]
     aviso = monta_aviso(vao, len(novas) - len(vao), achado.problemas, github.dono)
     github.pede("POST", "issues", aviso)
     print(f"Vagas enviadas no aviso: {len(vao)}.")

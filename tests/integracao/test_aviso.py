@@ -86,6 +86,7 @@ def test_mais_de_20_vagas_vao_em_dois_avisos(
     gupy: GupyFalsa, github: GitHubFalso, roda: Roda
 ) -> None:
     gupy.vagas = [vaga_da_gupy(numero) for numero in range(1, 26)]
+    gupy.vagas[-1]["applicationDeadline"] = "2100-01-01T00:00:00.000Z"
 
     assert roda().codigo == 0
     assert roda().codigo == 0
@@ -94,6 +95,7 @@ def test_mais_de_20_vagas_vao_em_dois_avisos(
     assert primeira["title"] == "20 vagas novas"
     assert "Vagas que ficaram para o próximo aviso: 5." in primeira["body"]
     assert segunda["title"] == "5 vagas novas"
+    assert primeira["body"].index("/job/25?") < primeira["body"].index("/job/1?")
     corpos = primeira["body"] + segunda["body"]
     assert all(f"/job/{numero}?" in corpos for numero in range(1, 26))
     assert github.branches["dados"]["enviadas.txt"].count(b"\n") == 25
