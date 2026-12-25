@@ -1,3 +1,5 @@
+import pytest
+
 from tests.conftest import Roda
 from tests.falsos.github import GitHubFalso
 from tests.falsos.gupy import Defeito, GupyFalsa, vaga_da_gupy
@@ -39,3 +41,42 @@ def test_problema_na_busca_aparece_no_aviso(
     roda('palavras = ["suporte", "redes"]\nestado = "SP"\nniveis = ["estagio"]')
 
     assert "Problemas nesta rodada: A Gupy respondeu com o erro 500." in github.issues[0]["body"]
+
+
+def test_salva_so_depois_que_a_issue_abre(gupy: GupyFalsa, github: GitHubFalso, roda: Roda) -> None:
+    gupy.vagas = [vaga_da_gupy(1)]
+
+    assert roda().codigo == 0
+
+    pedidos = [pedido for pedido, _ in github.pedidos]
+    assert pedidos[-2:] == ["POST issues", "PUT contents/enviadas.txt"]
+    assert github.branches["dados"]["enviadas.txt"].startswith(b"gupy-1;")
+
+
+@pytest.mark.parametrize("codigo", [403, 410, 500])
+def test_issue_que_falha_nao_salva_nada(
+    gupy: GupyFalsa, github: GitHubFalso, roda: Roda, codigo: int
+) -> None:
+    gupy.vagas = [vaga_da_gupy(1)]
+    github.defeitos = {"POST issues": codigo}
+
+    rodada = roda()
+
+    assert rodada.codigo == 1
+    assert rodada.erro == f"O GitHub respondeu com o erro {codigo} ao pedido POST issues.\n"
+    assert "enviadas.txt" not in github.branches["dados"]
+
+
+def test_vaga_que_nao_foi_salva_repete_na_rodada_seguinte(
+    gupy: GupyFalsa, github: GitHubFalso, roda: Roda
+) -> None:
+    gupy.vagas = [vaga_da_gupy(1)]
+    github.defeitos = {"PUT contents/enviadas.txt": 500}
+    assert roda().codigo == 1
+
+    github.defeitos = {}
+    assert roda().codigo == 0
+    assert len(github.issues) == 2
+
+    assert roda().codigo == 0
+    assert len(github.issues) == 2
