@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 import pytest
@@ -57,6 +57,26 @@ def test_data_sem_fuso_e_lida_como_utc() -> None:
 
 
 @pytest.mark.parametrize(
+    ("escrito", "prazo"),
+    [
+        ("2026-12-28T00:00:00.000Z", date(2026, 12, 28)),
+        ("1970-01-01T00:00:00.000Z", None),
+        (None, None),
+    ],
+    ids=["com-prazo", "ano-de-1970", "vazio"],
+)
+def test_le_o_prazo_sem_mudar_o_dia(escrito: str | None, prazo: date | None) -> None:
+    assert le_uma(vaga_da_gupy(1, applicationDeadline=escrito)).prazo == prazo
+
+
+def test_vaga_sem_o_campo_do_prazo_e_aceita() -> None:
+    vaga = vaga_da_gupy(1)
+    del vaga["applicationDeadline"]
+
+    assert le_uma(vaga).prazo is None
+
+
+@pytest.mark.parametrize(
     "campo",
     ["id", "name", "careerPageName", "state", "publishedDate", "description", "jobUrl"],
 )
@@ -70,7 +90,13 @@ def test_campo_que_sumiu_para_com_erro(campo: str) -> None:
 
 @pytest.mark.parametrize(
     ("campo", "valor"),
-    [("id", "abc"), ("name", 10), ("jobUrl", ["https"]), ("publishedDate", "ontem")],
+    [
+        ("id", "abc"),
+        ("name", 10),
+        ("jobUrl", ["https"]),
+        ("publishedDate", "ontem"),
+        ("applicationDeadline", "amanhã"),
+    ],
 )
 def test_campo_que_mudou_de_tipo_para_com_erro(campo: str, valor: Any) -> None:
     with pytest.raises(FormatoMudou, match=f"campo {campo}"):

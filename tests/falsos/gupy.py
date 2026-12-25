@@ -26,6 +26,7 @@ def vaga_da_gupy(numero: int, **mudancas: Any) -> dict[str, Any]:
         "state": "São Paulo",
         "workplaceType": "on-site",
         "publishedDate": ontem.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+        "applicationDeadline": "1970-01-01T00:00:00.000Z",
         "description": "Atender chamados e cuidar dos computadores.",
         "jobUrl": f"https://exemplo.gupy.io/job/{numero}?jobBoardSource=gupy_portal",
     }

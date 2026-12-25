@@ -1,8 +1,9 @@
 from dataclasses import replace
+from datetime import date
 
 import pytest
 
-from job_alert.aviso import MAXIMO_POR_AVISO, monta_aviso
+from job_alert.aviso import MAXIMO_POR_AVISO, mais_urgentes_primeiro, monta_aviso
 from job_alert.gupy import le_vagas
 from job_alert.link import MAIOR_LINK
 from tests.falsos.gupy import vaga_da_gupy
@@ -22,6 +23,19 @@ def test_mostra_a_vaga_e_chama_o_dono() -> None:
             "Aviso para @pessoa."
         ),
     }
+
+
+def test_mostra_o_prazo() -> None:
+    corpo = monta_aviso([replace(VAGA, prazo=date(2026, 12, 28))], 0, [], "pessoa")["body"]
+
+    assert "   Inscrição até 28/12/2026\n   Publicada em 22/12/2026\n" in corpo
+
+
+def test_vaga_que_fecha_antes_vem_primeiro() -> None:
+    prazos = [None, date(2027, 1, 5), date(2026, 12, 28), None]
+    vagas = [replace(VAGA, numero=str(n), prazo=prazo) for n, prazo in enumerate(prazos)]
+
+    assert [vaga.numero for vaga in mais_urgentes_primeiro(vagas)] == ["2", "1", "0", "3"]
 
 
 def test_mostra_a_duvida_e_esconde_o_que_falta() -> None:

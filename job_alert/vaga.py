@@ -1,5 +1,5 @@
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import date, datetime
 
 from job_alert.texto import esconde_texto, limpa
 
@@ -15,6 +15,7 @@ class Vaga:
     publicada: datetime | None
     descricao: str
     link: str
+    prazo: date | None = None
     marcas: tuple[str, ...] = ()
 
     @property
