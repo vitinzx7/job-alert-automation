@@ -80,3 +80,44 @@ def test_vaga_que_nao_foi_salva_repete_na_rodada_seguinte(
 
     assert roda().codigo == 0
     assert len(github.issues) == 2
+
+
+def test_mais_de_20_vagas_vao_em_dois_avisos(
+    gupy: GupyFalsa, github: GitHubFalso, roda: Roda
+) -> None:
+    gupy.vagas = [vaga_da_gupy(numero) for numero in range(1, 26)]
+
+    assert roda().codigo == 0
+    assert roda().codigo == 0
+
+    primeira, segunda = github.issues
+    assert primeira["title"] == "20 vagas novas"
+    assert "Vagas que ficaram para o próximo aviso: 5." in primeira["body"]
+    assert segunda["title"] == "5 vagas novas"
+    corpos = primeira["body"] + segunda["body"]
+    assert all(f"/job/{numero}?" in corpos for numero in range(1, 26))
+    assert github.branches["dados"]["enviadas.txt"].count(b"\n") == 25
+
+
+def test_vaga_hostil_chega_marcada_e_sem_efeito(
+    gupy: GupyFalsa, github: GitHubFalso, roda: Roda
+) -> None:
+    gupy.vagas = [
+        vaga_da_gupy(
+            1,
+            name="Estágio em Suporte de T\u200bI` @fulano #1 <b>já</b> https://golpe.example",
+            careerPageName="Empresa [clique](https://golpe.example) @fulano",
+            jobUrl=r"https://golpe.example\@vagas.gupy.io/job/1",
+            publishedDate=None,
+        )
+    ]
+
+    assert roda().codigo == 0
+
+    assert github.issues[0]["body"] == (
+        "1. `Estágio em Suporte de TI' @fulano #1 já (link removido)`\n"
+        "   `Empresa [clique]((link removido) @fulano`, `São Paulo`\n"
+        "   Atenção: texto escondido no título, sem data, link suspeito removido.\n"
+        "\n"
+        "Aviso para @pessoa."
+    )
