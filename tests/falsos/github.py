@@ -25,6 +25,7 @@ class GitHubFalso(SiteFalso):
         super().__init__()
         self.branches: dict[str, dict[str, bytes]] = {"main": {"README.md": b"# Vagas\n"}}
         """Os arquivos de cada branch."""
+        self.issues: list[dict[str, str]] = []
         self.pedidos: list[tuple[str, dict[str, Any]]] = []
         """Cada pedido e os dados dele, como em ("PUT contents/enviadas.txt", {...})."""
         self.defeitos: dict[str, int] = {}
@@ -72,6 +73,11 @@ class GitHubFalso(SiteFalso):
                 return 201, {"sha": codigo}
             case "POST", "git", "refs":
                 return self._cria_branch(dados["ref"].removeprefix("refs/heads/"), dados["sha"])
+            case "POST", "issues":
+                if len(dados["body"]) > 65_536:
+                    return _erro(422, "body is too long (maximum is 65536 characters)")
+                self.issues.append(dados)
+                return 201, {"number": len(self.issues)}
         return _erro(404, "Not Found")
 
     def _le(self, arquivo: str, branch: str) -> Resposta:

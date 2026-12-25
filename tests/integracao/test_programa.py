@@ -48,6 +48,7 @@ def test_registro_mostra_so_contagens(gupy: GupyFalsa, roda: Roda) -> None:
         "A Gupy respondeu 1 de 1 buscas e trouxe 2 vagas.\n"
         "Passaram 1 no filtro, 0 com dúvida.\n"
         "Vagas que ainda não foram enviadas: 1.\n"
+        "Vagas enviadas no aviso: 1.\n"
     )
 
 
