@@ -47,6 +47,7 @@ def passa(config: Configuracao = CONFIG, **campos: Any) -> bool:
         "Analista de TI Jr.",
         "Analista de TI Júnior/Pleno",
         "Suporte N1",
+        "Suporte L1",
         "Suporte Nível I",
     ],
 )
@@ -60,6 +61,7 @@ def test_nivel_pedido_passa(titulo: str) -> None:
         "Analista de TI Pleno",
         "Suporte Nível II",
         "Suporte N10",
+        "Suporte L10",
         "Trainee de TI",
         "Analista de Comunicação Interna de TI",
     ],

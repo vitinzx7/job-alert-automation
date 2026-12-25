@@ -19,7 +19,7 @@ NIVEIS = {
         "internship",
     ),
     "trainee": ("trainee", "trainees"),
-    "junior": ("junior", "juniores", "jr", "n1", "nivel 1", "nivel i"),
+    "junior": ("junior", "juniores", "jr", "n1", "l1", "nivel 1", "nivel i"),
 }
 
 TI = (
