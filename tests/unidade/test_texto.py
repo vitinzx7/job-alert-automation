@@ -64,8 +64,8 @@ def test_nao_confunde_enfeite_com_texto_escondido(titulo: str) -> None:
         ("Estágio` @fulano", "`Estágio' @fulano`"),
         ("Estágio｀ ＠fulano", "`Estágio' @fulano`"),
         ("Estágio\n\n@fulano", "`Estágio @fulano`"),
-        ("Estágio https://golpe.example/a?b", "`Estágio (link removido)`"),
-        ("Estágio WWW.golpe.example", "`Estágio (link removido)`"),
+        ("Estágio https://golpe.example/a?b", "`Estágio https[:]//golpe[.]example/a?b`"),
+        ("Estágio WWW.golpe.example", "`Estágio WWW[.]golpe[.]example`"),
         ("\u200b", "`(vazio)`"),
     ],
     ids=[

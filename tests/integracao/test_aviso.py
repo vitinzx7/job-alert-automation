@@ -117,8 +117,8 @@ def test_vaga_hostil_chega_marcada_e_sem_efeito(
     assert roda().codigo == 0
 
     assert github.issues[0]["body"] == (
-        "1. `Estágio em Suporte de TI' @fulano #1 já (link removido)`\n"
-        "   `Empresa [clique]((link removido) @fulano`, `São Paulo`\n"
+        "1. `Estágio em Suporte de TI' @fulano #1 já https[:]//golpe[.]example`\n"
+        "   `Empresa [clique](https[:]//golpe[.]example) @fulano`, `São Paulo`\n"
         "   Atenção: texto escondido no título, sem data, link suspeito removido.\n"
         "\n"
         "Aviso para @pessoa."

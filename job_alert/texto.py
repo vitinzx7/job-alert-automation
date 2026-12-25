@@ -37,9 +37,15 @@ def desarma(texto: str, maximo: int = 150) -> str:
     """Prepara para a issue um texto que veio de fora.
 
     Dentro de crases, o GitHub mostra tudo como texto: @ não avisa ninguém, # não cita outra
-    issue, e link, HTML e Markdown não funcionam. Só a própria crase precisa sair.
+    issue, e link, HTML e Markdown não funcionam. A própria crase sai, e o link é quebrado
+    porque o programa de e-mail pode deixar qualquer endereço clicável.
     """
-    texto = LINK.sub("(link removido)", limpa(texto)).replace("`", "'")
+    texto = LINK.sub(_quebra_link, limpa(texto)).replace("`", "'")
     if len(texto) > maximo:
         texto = texto[: maximo - 1].rstrip() + "…"
     return f"`{texto or '(vazio)'}`"
+
+
+def _quebra_link(link: re.Match[str]) -> str:
+    """Dá para ler, mas não para clicar: www[.]empresa[.]example."""
+    return link[0].replace("://", "[:]//").replace(".", "[.]")
