@@ -6,10 +6,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from job_alert import gupy
+from job_alert.aviso import MAXIMO_POR_AVISO, monta_aviso
 from job_alert.configuracao import ErroDeConfiguracao, le_configuracao
 from job_alert.enviadas import ArquivoComDefeito, le_enviadas, tira_repetidas
 from job_alert.filtro import filtra
 from job_alert.github import ErroDoGitHub, conecta
+from job_alert.link import confere_link
 from job_alert.vaga import limpa_vaga
 
 
@@ -27,8 +29,9 @@ def roda(endereco: str, ritmo: gupy.Ritmo) -> int:
         print(f"Falta preencher na configuração: {', '.join(config.falta)}.")
         return 0
 
+    github = conecta()
     # Vem antes da busca porque, se o arquivo estiver com defeito, não adianta ocupar a Gupy.
-    enviadas = le_enviadas(conecta())
+    enviadas = le_enviadas(github)
     achado = gupy.busca(config, endereco, ritmo)
     # O registro da rodada é público, então só mostra contagens.
     print(
@@ -45,6 +48,16 @@ def roda(endereco: str, ritmo: gupy.Ritmo) -> int:
 
     novas = tira_repetidas(escolhidas, enviadas)
     print(f"Vagas que ainda não foram enviadas: {len(novas)}.")
+
+    # Quem aperta o botão espera uma resposta, mesmo que seja "nenhuma vaga nova".
+    pelo_botao = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    if not novas and not pelo_botao:
+        return 0
+
+    vao = [confere_link(vaga) for vaga in novas[:MAXIMO_POR_AVISO]]
+    aviso = monta_aviso(vao, len(novas) - len(vao), achado.problemas, github.dono)
+    github.pede("POST", "issues", aviso)
+    print(f"Vagas enviadas no aviso: {len(vao)}.")
     return 0
 
 

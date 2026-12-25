@@ -57,8 +57,9 @@ def roda(
 ) -> Roda:
     """Roda o programa inteiro com a Gupy e o GitHub falsos."""
 
-    def uma_vez(config: str = CONFIG) -> Rodada:
+    def uma_vez(config: str = CONFIG, evento: str = "schedule") -> Rodada:
         monkeypatch.setenv("CONFIG", config)
+        monkeypatch.setenv("GITHUB_EVENT_NAME", evento)
         codigo = main(gupy.endereco, Ritmo(pausa=0))
         return Rodada(codigo, *capsys.readouterr())
 

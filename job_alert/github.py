@@ -42,6 +42,10 @@ class GitHub:
     repositorio: str
     token: str = field(repr=False)
 
+    @property
+    def dono(self) -> str:
+        return self.repositorio.split("/")[0]
+
     def pede(self, metodo: str, caminho: str, dados: dict[str, Any] | None = None) -> Any:
         pedido = Request(
             f"{self.endereco}/repos/{self.repositorio}/{caminho}",
