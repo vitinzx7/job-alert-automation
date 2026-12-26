@@ -3,9 +3,21 @@ name: Vagas
 on:
   workflow_dispatch:
 
+permissions: {}
+
+# Uma rodada por vez. A que já começou vai até o fim, porque parar entre o aviso e a gravação
+# faria as vagas repetirem.
+concurrency:
+  group: vagas
+  cancel-in-progress: false
+
 jobs:
   vagas:
     runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: write # Salva as vagas enviadas na branch dados.
+      issues: write # Abre o aviso.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
