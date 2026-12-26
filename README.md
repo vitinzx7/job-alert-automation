@@ -28,6 +28,32 @@ A lista de vagas fica visível para todos. Três coisas ajudam:
 - **Impedir issue de estranhos.** Em **Settings > Features > Issues**, escolha **Collaborators only**. O robô continua avisando. Sem isso, qualquer pessoa pode abrir uma issue parecida com um link falso.
 - **Conferir quem abriu a issue.** O aviso de verdade é aberto por `github-actions[bot]`.
 
+## Vagas de uma IA (opcional)
+
+O script só lê a Gupy. Uma IA com acesso ao GitHub pode procurar em outros sites e entregar o que achou para ele conferir e avisar. Sem ela, nada muda.
+
+1. Crie a branch `ia` a partir da `main`.
+2. Faça a IA gravar nela um arquivo novo por entrega, com a data e a hora no nome, como `ia/2026-12-26-1415.json`:
+
+```json
+[
+  {
+    "titulo": "Estágio em Suporte de TI",
+    "empresa": "Empresa Exemplo",
+    "lugar": "São Paulo",
+    "link": "https://vagas.example/123",
+    "publicada": "2026-12-20",
+    "prazo": null,
+    "motivo": "Aceita quem está no primeiro ano.",
+    "alerta": "A página não diz o salário."
+  }
+]
+```
+
+Só `titulo`, `empresa` e `link` são obrigatórios. A gravação faz o script rodar na hora, sem esperar o relógio. Ele tira as repetidas e abre uma issue separada, com `[IA]` no título e a etiqueta `ia`.
+
+O script confere se o link tem algum truque, mas não sabe se o site é confiável. Por isso o nome do site aparece ao lado do link. Dê à IA acesso só a este repositório e proteja a `main`, para ela não mexer no código.
+
 ## Se algo não sair como esperado
 
 | O que aconteceu | O que fazer |
@@ -36,7 +62,7 @@ A lista de vagas fica visível para todos. Três coisas ajudam:
 | A rodada ficou vermelha | Abra o passo "Procura as vagas e avisa". Ele diz o motivo. |
 | A issue apareceu, mas o e-mail não | Em **Settings > Notifications** da sua conta, ligue o e-mail em "Participating". |
 | Vieram poucas vagas | Use palavras curtas, como "suporte". O nível precisa estar no título da vaga. |
-| Você quer receber tudo de novo | Apague o `enviadas.txt` na branch `dados`. |
+| Você quer receber tudo de novo | Apague o `enviadas.txt` na branch `dados`. As da IA ficam no `enviadas-ia.txt`. |
 
 As palavras que identificam nível e área de TI ficam em [`job_alert/palavras.py`](job_alert/palavras.py).
 
