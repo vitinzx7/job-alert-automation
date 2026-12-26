@@ -22,10 +22,11 @@ Num repositório público, as rodadas são grátis, mas o GitHub desliga o reló
 
 ## Repositório público
 
-A lista de vagas fica visível para todos. Duas coisas ajudam:
+A lista de vagas fica visível para todos. Três coisas ajudam:
 
 - **Esconder a configuração.** Em **Settings > Secrets and variables > Actions**, crie o secret `CONFIG` com o mesmo texto que iria no `config.toml`. Ele vale no lugar do arquivo.
-- **Conferir quem abriu a issue.** O aviso de verdade é aberto por `github-actions[bot]`. Qualquer pessoa pode abrir uma issue parecida com um link falso.
+- **Impedir issue de estranhos.** Em **Settings > Features > Issues**, escolha **Collaborators only**. O robô continua avisando. Sem isso, qualquer pessoa pode abrir uma issue parecida com um link falso.
+- **Conferir quem abriu a issue.** O aviso de verdade é aberto por `github-actions[bot]`.
 
 ## Se algo não sair como esperado
 
