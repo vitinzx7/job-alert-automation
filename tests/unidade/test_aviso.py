@@ -31,6 +31,26 @@ def test_mostra_o_prazo() -> None:
     assert "   Inscrição até 28/12/2026\n   Publicada em 22/12/2026\n" in corpo
 
 
+def test_aviso_da_ia_tem_marca_no_titulo_e_diz_o_site() -> None:
+    vaga = replace(
+        VAGA,
+        site="ia",
+        link="https://www.vagas.example/1",
+        motivo="Aceita ADS.",
+        alerta="A página não diz a empresa.",
+    )
+
+    aviso = monta_aviso([vaga], 0, [], "pessoa", da_ia=True)
+
+    assert aviso["title"] == "[IA] 1 vaga nova"
+    assert aviso["labels"] == ["ia"]
+    assert (
+        "   Por que combina: `Aceita ADS.`\n"
+        "   Confira antes: `A página não diz a empresa.`\n"
+        "   [Abrir a vaga em vagas.example](https://www.vagas.example/1)\n"
+    ) in aviso["body"]
+
+
 def test_vaga_que_fecha_antes_vem_primeiro() -> None:
     prazos = [None, date(2027, 1, 5), date(2026, 12, 28), None]
     vagas = [replace(VAGA, numero=str(n), prazo=prazo) for n, prazo in enumerate(prazos)]
@@ -83,6 +103,8 @@ def test_aviso_cheio_cabe_no_limite_do_github() -> None:
         estado="s" * 9000,
         link="https://gupy.io/".ljust(MAIOR_LINK, "a"),
         marcas=("m" * 50,) * 4,
+        motivo="o" * 9000,
+        alerta="a" * 9000,
     )
 
     corpo = monta_aviso([enorme] * MAXIMO_POR_AVISO, 0, ["p" * 100] * 5, "pessoa")["body"]

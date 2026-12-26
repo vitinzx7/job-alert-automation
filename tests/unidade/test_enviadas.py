@@ -38,6 +38,6 @@ def test_linha_com_defeito_diz_onde_esta(linha: str) -> None:
 def test_tira_so_a_vaga_repetida() -> None:
     vagas = le_vagas({"data": [vaga_da_gupy(numero) for numero in (1, 12, 123)]}, {})
 
-    novas = tira_repetidas(vagas, Enviadas(("gupy-12;2026-12-22",)))
+    novas = tira_repetidas(vagas, {"gupy-12"})
 
     assert [vaga.chave for vaga in novas] == ["gupy-1", "gupy-123"]
