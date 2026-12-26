@@ -4,18 +4,12 @@ import pytest
 
 from job_alert.enviadas import Enviadas, le_enviadas, salva_enviadas
 from job_alert.github import ErroDoGitHub, conecta
-from job_alert.gupy import le_vagas
-from job_alert.vaga import Vaga
 from tests.conftest import Roda
 from tests.falsos.github import GitHubFalso, versao
-from tests.falsos.gupy import GupyFalsa, vaga_da_gupy
+from tests.falsos.gupy import GupyFalsa
 
 ARQUIVO = b"gupy-1;2026-12-22\ngupy-2;2026-12-23\n"
 HOJE = date(2026, 12, 24)
-
-
-def vagas(*numeros: int) -> list[Vaga]:
-    return le_vagas({"data": [vaga_da_gupy(numero) for numero in numeros]}, {})
 
 
 def test_le_o_arquivo_da_branch_dados(github: GitHubFalso) -> None:
@@ -59,7 +53,7 @@ def test_sem_permissao_para_gravar_a_rodada_para_antes_da_busca(
 def test_salva_as_vagas_novas_no_fim_do_arquivo(github: GitHubFalso) -> None:
     github.branches["dados"] = {"enviadas.txt": ARQUIVO}
 
-    salva_enviadas(conecta(), le_enviadas(conecta()), vagas(3, 4), HOJE)
+    salva_enviadas(conecta(), le_enviadas(conecta()), ["gupy-3", "gupy-4"], HOJE)
 
     assert github.branches["dados"]["enviadas.txt"] == (
         ARQUIVO + b"gupy-3;2026-12-24\ngupy-4;2026-12-24\n"
@@ -68,7 +62,7 @@ def test_salva_as_vagas_novas_no_fim_do_arquivo(github: GitHubFalso) -> None:
 
 
 def test_vaga_salva_na_primeira_rodada_ja_conta_na_segunda(github: GitHubFalso) -> None:
-    salva_enviadas(conecta(), le_enviadas(conecta()), vagas(1), HOJE)
+    salva_enviadas(conecta(), le_enviadas(conecta()), ["gupy-1"], HOJE)
 
     assert le_enviadas(conecta()).chaves == {"gupy-1"}
     assert github.branches["main"] == {"README.md": b"# Vagas\n"}
@@ -80,7 +74,7 @@ def test_nao_apaga_o_que_mudou_depois_da_leitura(github: GitHubFalso) -> None:
     github.branches["dados"]["enviadas.txt"] += b"gupy-3;2026-12-24\n"
 
     with pytest.raises(ErroDoGitHub, match="erro 409"):
-        salva_enviadas(conecta(), antes, vagas(4), HOJE)
+        salva_enviadas(conecta(), antes, ["gupy-4"], HOJE)
 
     assert github.branches["dados"]["enviadas.txt"].endswith(b"gupy-3;2026-12-24\n")
 
@@ -96,7 +90,7 @@ def test_arquivo_vazio_recebe_a_primeira_vaga(github: GitHubFalso, arquivo: byte
     github.branches["dados"] = {"enviadas.txt": arquivo}
 
     antes = le_enviadas(conecta())
-    salva_enviadas(conecta(), antes, vagas(1), HOJE)
+    salva_enviadas(conecta(), antes, ["gupy-1"], HOJE)
 
     assert antes.chaves == set()
     assert github.branches["dados"]["enviadas.txt"] == b"gupy-1;2026-12-24\n"

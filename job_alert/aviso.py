@@ -2,7 +2,9 @@
 
 from collections.abc import Iterable, Sequence
 from datetime import date, timedelta, timezone
+from typing import Any
 
+from job_alert.link import nome_do_site
 from job_alert.texto import desarma
 from job_alert.vaga import Vaga
 
@@ -16,8 +18,12 @@ def mais_urgentes_primeiro(vagas: Iterable[Vaga]) -> list[Vaga]:
 
 
 def monta_aviso(
-    vagas: Sequence[Vaga], ficaram: int, problemas: Sequence[str], dono: str
-) -> dict[str, str]:
+    vagas: Sequence[Vaga],
+    ficaram: int,
+    problemas: Sequence[str],
+    dono: str,
+    da_ia: bool = False,
+) -> dict[str, Any]:
     """Devolve o título e o corpo da issue.
 
     O @ do dono é o que faz o GitHub mandar o e-mail. Atribuir a issue a ele mandaria outro.
@@ -34,11 +40,14 @@ def monta_aviso(
     if problemas:
         partes.append(f"Problemas nesta rodada: {' '.join(problemas)}")
     partes.append(f"Aviso para @{dono}.")
-    return {"title": titulo, "body": "\n\n".join(partes)}
+    aviso = {"title": titulo, "body": "\n\n".join(partes)}
+    if da_ia:
+        return aviso | {"title": f"[IA] {titulo}", "labels": ["ia"]}
+    return aviso
 
 
 def _mostra(numero: int, vaga: Vaga) -> str:
-    lugar = "remota" if vaga.remota else desarma(vaga.estado)
+    lugar = "remota" if vaga.remota else desarma(vaga.estado or "lugar não informado")
     linhas = [f"{numero}. {desarma(vaga.titulo)}", f"{desarma(vaga.empresa)}, {lugar}"]
     if vaga.prazo:
         linhas.append(f"Inscrição até {vaga.prazo:%d/%m/%Y}")
@@ -46,6 +55,11 @@ def _mostra(numero: int, vaga: Vaga) -> str:
         linhas.append(f"Publicada em {vaga.publicada.astimezone(BRASILIA):%d/%m/%Y}")
     if vaga.marcas:
         linhas.append(f"Atenção: {', '.join(vaga.marcas)}.")
+    if vaga.motivo:
+        linhas.append(f"Por que combina: {desarma(vaga.motivo, 300)}")
+    if vaga.alerta:
+        linhas.append(f"Confira antes: {desarma(vaga.alerta, 300)}")
     if vaga.link:
-        linhas.append(f"[Abrir a vaga]({vaga.link})")
+        onde = "" if vaga.site == "gupy" else f" em {nome_do_site(vaga.link)}"
+        linhas.append(f"[Abrir a vaga{onde}]({vaga.link})")
     return "\n   ".join(linhas)
