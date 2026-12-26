@@ -1,12 +1,47 @@
 # job-alert-automation
 
-Procura vagas de TI de hora em hora e avisa por uma issue. Roda no GitHub Actions, sem servidor, sem senha e com o computador desligado.
+Procura vagas de TI na Gupy ao longo do dia e avisa por uma issue, que o GitHub manda por e-mail. Roda no GitHub Actions, sem servidor, sem senha e com o computador desligado.
 
-Em construção: o script já busca, filtra e avisa as vagas novas, mas ainda não roda sozinho.
+## Como usar
 
-## Como vai funcionar
+1. Clique em **Use this template > Create a new repository**, dê um nome e escolha **Private**. Deixe "Include all branches" desmarcado, para não copiar as vagas que outra pessoa já recebeu.
+2. No repositório novo, abra o `config.toml`, clique no lápis, preencha os quatro campos e salve com **Commit changes**.
+3. Em **Actions > Vagas**, clique em **Run workflow**. O aviso chega em **Issues** e no seu e-mail, mesmo que não haja vaga nova.
 
-1. De hora em hora, o GitHub Actions cria uma máquina nova e roda o script.
+Daí em diante ele roda sozinho e só avisa quando acha vaga nova. Cada aviso leva até 20 vagas, e as que sobrarem vão no próximo.
+
+Use o template em vez do fork. No fork, o GitHub deixa o relógio e as issues desligados.
+
+## Horário
+
+O relógio está marcado para o minuto 17 de cada hora, mas o GitHub não garante o horário. Quando há muito uso, ele atrasa ou pula rodadas, então conte com algumas por dia. Uma rodada pulada não perde vaga: ela aparece na próxima, se ainda estiver aberta.
+
+Num repositório privado, as rodadas saem da cota grátis da conta. Uma por hora gasta perto de 750 minutos por mês, e a cota cobre cerca de 2.000.
+
+Num repositório público, as rodadas são grátis, mas o GitHub desliga o relógio depois de 60 dias sem atividade. Para religar, abra **Actions > Vagas** e clique em **Enable workflow**.
+
+## Repositório público
+
+A lista de vagas fica visível para todos. Duas coisas ajudam:
+
+- **Esconder a configuração.** Em **Settings > Secrets and variables > Actions**, crie o secret `CONFIG` com o mesmo texto que iria no `config.toml`. Ele vale no lugar do arquivo.
+- **Conferir quem abriu a issue.** O aviso de verdade é aberto por `github-actions[bot]`. Qualquer pessoa pode abrir uma issue parecida com um link falso.
+
+## Se algo não sair como esperado
+
+| O que aconteceu | O que fazer |
+|---|---|
+| A rodada ficou verde e nada chegou | Abra a rodada em **Actions**. Ela diz se falta preencher algo ou se não havia vaga nova. |
+| A rodada ficou vermelha | Abra o passo "Procura as vagas e avisa". Ele diz o motivo. |
+| A issue apareceu, mas o e-mail não | Em **Settings > Notifications** da sua conta, ligue o e-mail em "Participating". |
+| Vieram poucas vagas | Use palavras curtas, como "suporte". O nível precisa estar no título da vaga. |
+| Você quer receber tudo de novo | Apague o `enviadas.txt` na branch `dados`. |
+
+As palavras que identificam nível e área de TI ficam em [`job_alert/palavras.py`](job_alert/palavras.py).
+
+## Como funciona
+
+1. O GitHub Actions cria uma máquina nova e roda o script.
 2. O script lê a configuração: palavras, estado, vaga remota e nível.
 3. Busca as vagas na Gupy.
 4. Limpa o texto e filtra por nível, lugar e idade.
@@ -17,7 +52,7 @@ Em construção: o script já busca, filtra e avisa as vagas novas, mas ainda n�
 ## Escolhas do projeto
 
 - O aviso é uma issue porque o GitHub já manda a notificação por e-mail. Assim o projeto não guarda senha.
-- O aviso vem antes de salvar. Se algo falhar no meio, a vaga repete na hora seguinte, e repetir é melhor que perder.
+- O aviso vem antes de salvar. Se algo falhar no meio, a vaga repete na rodada seguinte, e repetir é melhor que perder.
 - As vagas enviadas ficam num arquivo de texto na branch `dados`, separada do código. Não precisa de banco de dados, e o GitHub mostra cada mudança.
 - Vaga com texto escondido ou link suspeito chega marcada, em vez de sumir.
 - O script usa só a biblioteca padrão do Python.
