@@ -1,6 +1,6 @@
 [project]
 name = "job-alert-automation"
-version = "0.1.0"
+version = "1.0.0"
 description = "Procura vagas de TI na Gupy e avisa por uma issue do GitHub"
 readme = "README.md"
 license = "MIT"
