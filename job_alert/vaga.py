@@ -17,6 +17,9 @@ class Vaga:
     link: str
     prazo: date | None = None
     marcas: tuple[str, ...] = ()
+    motivo: str = ""
+    """Por que a vaga combina. Só a IA preenche este e o próximo."""
+    alerta: str = ""
 
     @property
     def chave(self) -> str:
