@@ -1,11 +1,15 @@
-"""Confere se o link da vaga abre mesmo o site de onde ela veio."""
+"""Confere se o link da vaga é seguro para clicar."""
 
 import re
 from dataclasses import replace
 
 from job_alert.vaga import Vaga
 
-DOMINIOS = {"gupy": "gupy.io"}
+DOMINIOS = {
+    "gupy": r"gupy\.io",
+    # A IA acha vaga em qualquer site, então o aviso mostra o nome dele ao lado do link.
+    "ia": r"[a-z0-9-]+\.[a-z]{2,}",
+}
 MAIOR_LINK = 500
 
 
@@ -22,5 +26,9 @@ def link_do_site(link: str, dominio: str) -> bool:
     urlsplit do Python lê gupy.io, mas o navegador abre golpe.example. Aqui a barra invertida e o
     @ não passam.
     """
-    aceito = rf"https://(?:[a-z0-9-]+\.)*{re.escape(dominio)}(?:/[A-Za-z0-9/?&=%+._~-]*)?"
+    aceito = rf"https://(?:[a-z0-9-]+\.)*{dominio}(?:/[A-Za-z0-9/?&=%+._~-]*)?"
     return len(link) <= MAIOR_LINK and re.fullmatch(aceito, link) is not None
+
+
+def nome_do_site(link: str) -> str:
+    return link.split("/")[2].removeprefix("www.")

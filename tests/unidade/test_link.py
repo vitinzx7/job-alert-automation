@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from job_alert.gupy import le_vagas
-from job_alert.link import confere_link, link_do_site
+from job_alert.link import DOMINIOS, confere_link, link_do_site, nome_do_site
 from tests.falsos.gupy import vaga_da_gupy
 
 VAGA = le_vagas({"data": [vaga_da_gupy(1)]}, {})[0]
@@ -20,7 +20,7 @@ VAGA = le_vagas({"data": [vaga_da_gupy(1)]}, {})[0]
     ],
 )
 def test_aceita_o_site_e_os_subdominios(link: str) -> None:
-    assert link_do_site(link, "gupy.io")
+    assert link_do_site(link, DOMINIOS["gupy"])
 
 
 @pytest.mark.parametrize(
@@ -77,7 +77,39 @@ def test_aceita_o_site_e_os_subdominios(link: str) -> None:
     ],
 )
 def test_recusa_link_de_outro_lugar(link: str) -> None:
-    assert not link_do_site(link, "gupy.io")
+    assert not link_do_site(link, DOMINIOS["gupy"])
+
+
+@pytest.mark.parametrize(
+    ("link", "site"),
+    [
+        ("https://vagas.empresa-exemplo.com.br/vaga/1?id=2", "vagas.empresa-exemplo.com.br"),
+        ("https://www.empresa.example/vaga", "empresa.example"),
+        ("https://empresa.example", "empresa.example"),
+    ],
+)
+def test_aceita_qualquer_site_na_vaga_da_ia_e_diz_o_nome(link: str, site: str) -> None:
+    assert link_do_site(link, DOMINIOS["ia"])
+    assert nome_do_site(link) == site
+
+
+@pytest.mark.parametrize(
+    "link",
+    [
+        "http://empresa.example/vaga",
+        "https://localhost/vaga",
+        "https://127.0.0.1/vaga",
+        "https://empresa.example:8443/vaga",
+        "https://gupy.io@golpe.example/vaga",
+        r"https://golpe.example\@empresa.example/vaga",
+        "https://empresa.example/vaga) [Abrir](https://golpe.example",
+        "https://empresa.example/`@fulano",
+        "https://empre\u0455a.example/vaga",
+        "javascript:alert(1)",
+    ],
+)
+def test_recusa_truque_no_link_da_ia(link: str) -> None:
+    assert not link_do_site(link, DOMINIOS["ia"])
 
 
 def test_vaga_com_link_recusado_chega_marcada_e_sem_ele() -> None:

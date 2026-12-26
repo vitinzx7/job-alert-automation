@@ -25,7 +25,7 @@ class GitHubFalso(SiteFalso):
         super().__init__()
         self.branches: dict[str, dict[str, bytes]] = {"main": {"README.md": b"# Vagas\n"}}
         """Os arquivos de cada branch."""
-        self.issues: list[dict[str, str]] = []
+        self.issues: list[dict[str, Any]] = []
         self.pedidos: list[tuple[str, dict[str, Any]]] = []
         """Cada pedido e os dados dele, como em ("PUT contents/enviadas.txt", {...})."""
         self.defeitos: dict[str, int] = {}
@@ -59,6 +59,10 @@ class GitHubFalso(SiteFalso):
                 return self._le(arquivo, dados["ref"])
             case "PUT", "contents", arquivo:
                 return self._grava(arquivo, dados)
+            case "GET", "git", "trees", onde:
+                return self._lista(*onde.split(":"))
+            case "GET", "git", "blobs", codigo:
+                return self._le_pela_versao(codigo)
             case "GET", "git", "ref", "heads", branch if branch in self.branches:
                 return 200, {"ref": f"refs/heads/{branch}"}
             case "POST", "git", "trees":
@@ -96,6 +100,23 @@ class GitHubFalso(SiteFalso):
             "content": "" if grande else "".join(f"{linha}\n" for linha in linhas),
             "sha": versao(conteudo),
         }
+
+    def _lista(self, branch: str, pasta: str) -> Resposta:
+        arquivos = [
+            {"path": caminho.removeprefix(f"{pasta}/"), "type": "blob", "sha": versao(conteudo)}
+            | {"size": len(conteudo)}
+            for caminho, conteudo in self.branches.get(branch, {}).items()
+            if caminho.startswith(f"{pasta}/")
+        ]
+        return (200, {"tree": arquivos}) if arquivos else _erro(404, "Not Found")
+
+    def _le_pela_versao(self, codigo: str) -> Resposta:
+        for arquivos in self.branches.values():
+            for conteudo in arquivos.values():
+                if versao(conteudo) == codigo:
+                    linhas = wrap(b64encode(conteudo).decode(), 60)
+                    return 200, {"encoding": "base64", "content": "".join(f"{x}\n" for x in linhas)}
+        return _erro(404, "Not Found")
 
     def _grava(self, arquivo: str, dados: dict[str, Any]) -> Resposta:
         branch = dados["branch"]
