@@ -100,6 +100,8 @@ def test_o_mesmo_anuncio_tem_um_codigo_so() -> None:
         "https://a.example/Vaga?id=1",
         "https://a.example/vaga/?id=1",
         "https://a.example/vaga?utm_source=x&id=1&gclid=2",
+        "https://www.a.example/vaga?id=1",
+        "https://www2.a.example/vaga?id=1",
     ]
 
     assert len({codigo_do_link(link) for link in iguais}) == 1

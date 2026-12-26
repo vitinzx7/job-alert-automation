@@ -111,7 +111,9 @@ def codigo_do_link(link: str) -> str:
     """Resume o link num código curto, que serve de número para a vaga de qualquer site."""
     endereco, _, consulta = link.partition("?")
     parametros = "&".join(p for p in consulta.split("&") if not RASTREIO.match(p))
-    return sha256(f"{endereco.rstrip('/')}?{parametros}".lower().encode()).hexdigest()[:16]
+    # O mesmo site pode atender em www e em www2.
+    limpo = re.sub(r"^https://www\d*\.", "https://", f"{endereco.rstrip('/')}?{parametros}".lower())
+    return sha256(limpo.encode()).hexdigest()[:16]
 
 
 def _texto(item: dict[str, Any], campo: str, obrigatorio: bool = False) -> str:
