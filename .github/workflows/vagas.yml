@@ -2,6 +2,9 @@ name: Vagas
 
 on:
   workflow_dispatch:
+  schedule:
+    # O GitHub atrasa mais no começo da hora, por isso o minuto 17.
+    - cron: "17 * * * *"
 
 permissions: {}
 
